@@ -1,0 +1,36 @@
+@startuml
+!include sysml.puml
+!pragma layout smetana
+left to right direction
+skinparam rectangle<<system>> {
+  BackgroundColor #F8FBFF
+  BorderColor #3D4B5C
+  BorderThickness 2
+}
+skinparam rectangle<<external>> {
+  BackgroundColor #F4F5F7
+  BorderColor #333333
+}
+
+actor "Пользователь" as User <<actor>>
+rectangle "Call2Summary" as Sys <<system>>
+rectangle "Папка записей\n(SAF)" as SAF <<external>>
+rectangle "Сервер моделей" as SRV <<external>>
+rectangle "ОС Android" as OS <<external>>
+
+User --> Sys : команды, настройки\n[IF-01]
+Sys --> User : список, транскрипт,\nрезюме [IF-01]
+Sys --> SAF : аудио, события\n[IF-02]
+SAF --> Sys : удаление файла\n[IF-02]
+Sys --> OS : задачи WorkManager,\nуведомления [IF-03]
+OS --> Sys : разрешения, события,\nжизненный цикл [IF-03]
+Sys --> SRV : HTTPS-запрос весов\n[IF-04]
+SRV --> Sys : веса + SHA-256\n[IF-04]
+
+note bottom of Sys
+  IF-xx – интерфейсы (таблица 3).
+  При обработке записи сеть не используется (НФТ-04).
+  Второй участник разговора не имеет прямого интерфейса:
+  его речь поступает в аудиофайле.
+end note
+@enduml

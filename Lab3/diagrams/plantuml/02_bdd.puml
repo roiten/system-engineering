@@ -1,0 +1,88 @@
+@startuml
+!include sysml.puml
+!pragma layout smetana
+package "bdd [ Логическая структура системы Call2Summary ]" {
+  class "Call2Summary" as Root <<block>> {
+    Описание: Система
+    локальной
+    транскрибации, диаризации
+    и суммаризации разговоров
+  }
+  class "Пользовательский интерфейс" as UI <<block>> {
+    Описание: Экраны Jetpack
+    Compose, список записей,
+    карточка записи,
+    настройки, загрузка моделей,
+    MainViewModel и
+    DetailViewModel
+  }
+  class "Сценарии обработки" as CO <<block>> {
+    Описание:
+    RecordingProcessor:
+    оркестрация этапов,
+    статусы 0–3, режимы
+    обработки, отмена,
+    восстановление обработок
+  }
+  class "Мониторинг папки и очередь" as MO <<block>> {
+    Описание:
+    FolderWatchService:
+    наблюдение за папкой
+    через SAF, синхронизация
+    с задержкой 900 мс,
+    очередь WorkManager
+  }
+  class "Хранение" as ST <<block>> {
+    Описание: Room: recording,
+    segment, summary; DataStore:
+    настройки, согласие,
+    имена говорящих; доступ
+    к файлам через SAF
+  }
+  class "Распознавание речи" as ASR <<block>> {
+    Описание: AsrEngine
+    и GigaSTT на ONNX Runtime:
+    GigaAM v3 e2e RNNT,
+    временный кэш аудио,
+    прогресс, склейка слов
+    в реплики
+  }
+  class "Диаризация" as DIA <<block>> {
+    Описание: Встроенный
+    в GigaSTT модуль
+    WeSpeaker ResNet34:
+    число говорящих и метки
+    слов в том же вызове
+    распознавания
+  }
+  class "Суммаризация" as SUM <<block>> {
+    Описание: LlmSummarizer
+    и llama.cpp:
+    RuadaptQwen3-4B-Instruct
+    в квантовании Q4_K_S,
+    ChatML-промпт,
+    TranscriptChunker,
+    SummaryVerifier
+  }
+  class "Загрузка моделей" as MD <<block>> {
+    Описание: ModelDownloader:
+    параллельная загрузка
+    весов, докачка .part
+    по HTTP Range, проверка
+    SHA-256 и размера
+  }
+  Root *-- "1" UI
+  Root *-- "1" CO
+  Root *-- "1" MO
+  Root *-- "1" ST
+  Root *-- "1" ASR
+  Root *-- "1" DIA
+  Root *-- "1" SUM
+  Root *-- "1" MD
+  UI -[hidden]down-> ASR
+  CO -[hidden]down-> DIA
+  MO -[hidden]down-> SUM
+  ST -[hidden]down-> MD
+}
+note bottom: Композиция: система включает перечисленные подсистемы\n(по одному экземпляру). Атрибут «Описание» задаёт ответственность блока.
+@enduml

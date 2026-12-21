@@ -1,0 +1,52 @@
+@startuml
+!include sysml.puml
+!pragma layout smetana
+skinparam class<<part>> {
+  BackgroundColor #FFFFFF
+  BorderColor #3D4B5C
+}
+skinparam class<<external>> {
+  BackgroundColor #F4F5F7
+  BorderColor #333333
+}
+
+class "Пользователь" as User <<actor>>
+class "Папка записей (SAF)" as SAF <<external>>
+class "Сервер моделей" as SRV <<external>>
+
+class "Пользовательский интерфейс" as UI <<part>>
+class "Мониторинг папки и очередь" as MO <<part>>
+class "Сценарии обработки" as CO <<part>>
+class "Хранение" as ST <<part>>
+class "Загрузка моделей" as MD <<part>>
+class "Распознавание речи" as ASR <<part>>
+class "Диаризация" as DIA <<part>>
+class "Суммаризация" as SUM <<part>>
+
+User --> UI : команды
+UI --> User : результаты
+SAF --> MO : события SAF
+MO --> SAF : список файлов
+SAF --> ASR : аудиофайл
+SRV --> MD : веса (HTTPS)
+MD ..> ASR : веса
+MD ..> DIA : веса
+MD ..> SUM : веса
+MO --> ST : проверка,\nрегистрация
+MO --> CO : задача\nобработки
+UI --> CO : запросы
+ST --> UI : состояние\n(Flow)
+CO --> ST : статусы,\nрезультаты
+ST --> CO : запись,\nнастройки
+CO --> ASR : аудиофайл
+ASR --> CO : сегменты
+ASR <--> DIA : метки
+CO --> SUM : транскрипт\n(ChatML)
+SUM --> CO : резюме
+
+note bottom
+  Пунктир – чтение файлов весов при инициализации моделей.
+  Все потоки выполняются на устройстве;
+  сеть используется только по интерфейсу IF-04.
+end note
+@enduml
