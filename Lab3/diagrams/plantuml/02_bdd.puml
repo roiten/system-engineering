@@ -1,46 +1,35 @@
 @startuml
-!include sysml.puml
-!pragma layout smetana
-package "bdd [ Логическая структура системы Call2Summary ]" {
+package "bdd [ Логическая структура системы ]" {
   class "Call2Summary" as Root <<block>> {
-    Описание: Система
-    локальной
-    транскрибации, диаризации
+    Система
+    транскрибации
     и суммаризации разговоров
   }
   class "Пользовательский интерфейс" as UI <<block>> {
-    Описание: Экраны Jetpack
+    Экраны Jetpack
     Compose, список записей,
     карточка записи,
-    настройки, загрузка моделей,
-    MainViewModel и
-    DetailViewModel
+    настройки, загрузка моделей
   }
   class "Сценарии обработки" as CO <<block>> {
-    Описание:
-    RecordingProcessor:
-    оркестрация этапов,
-    статусы 0–3, режимы
-    обработки, отмена,
-    восстановление обработок
+    Оркестрация этапов,
+    режимы обработки из настроек
   }
   class "Мониторинг папки и очередь" as MO <<block>> {
-    Описание:
-    FolderWatchService:
-    наблюдение за папкой
-    через SAF, синхронизация
-    с задержкой 900 мс,
+    Наблюдение за папкой
+    через SAF, синхронизация,
     очередь WorkManager
   }
   class "Хранение" as ST <<block>> {
-    Описание: Room: recording,
-    segment, summary; DataStore:
-    настройки, согласие,
-    имена говорящих; доступ
-    к файлам через SAF
+    Таблицы в Room: recording,
+    segment, summary;
+    DataStore для
+    настроек, согласия на доступ
+    к файлам через SAF,
+    имён говорящих; 
   }
   class "Распознавание речи" as ASR <<block>> {
-    Описание: AsrEngine
+    AsrEngine
     и GigaSTT на ONNX Runtime:
     GigaAM v3 e2e RNNT,
     временный кэш аудио,
@@ -48,28 +37,20 @@ package "bdd [ Логическая структура системы Call2Summa
     в реплики
   }
   class "Диаризация" as DIA <<block>> {
-    Описание: Встроенный
+    Встроенный
     в GigaSTT модуль
-    WeSpeaker ResNet34:
-    число говорящих и метки
-    слов в том же вызове
-    распознавания
+    диаризации, нарезка по времени
   }
   class "Суммаризация" as SUM <<block>> {
-    Описание: LlmSummarizer
-    и llama.cpp:
-    RuadaptQwen3-4B-Instruct
-    в квантовании Q4_K_S,
-    ChatML-промпт,
-    TranscriptChunker,
-    SummaryVerifier
+    Разбиение на чанки,
+    формирование промпта,
+    LlmSummarizer,
+    проверка извлечения чисел
   }
   class "Загрузка моделей" as MD <<block>> {
-    Описание: ModelDownloader:
-    параллельная загрузка
-    весов, докачка .part
-    по HTTP Range, проверка
-    SHA-256 и размера
+    Параллельная загрузка
+    весов, докачка, проверка
+    хеша загруженного файла и размера
   }
   Root *-- "1" UI
   Root *-- "1" CO
@@ -84,5 +65,4 @@ package "bdd [ Логическая структура системы Call2Summa
   MO -[hidden]down-> SUM
   ST -[hidden]down-> MD
 }
-note bottom: Композиция: система включает перечисленные подсистемы\n(по одному экземпляру). Атрибут «Описание» задаёт ответственность блока.
 @enduml
